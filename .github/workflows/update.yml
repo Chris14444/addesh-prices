@@ -5,7 +5,7 @@ on:
     - cron: '41 7 * * *'
     - cron: '23 10 * * *'
     - cron: '23 14 * * *'
-    - cron: '23 18 * * *'
+    - cron: '40 18 * * *'
   workflow_dispatch:
   push:
     branches: [main]
