@@ -1,0 +1,34 @@
+{
+ "alerts": {},
+ "bread_seen": [],
+ "good_names": {
+  "butter": "Lurpak Butter Unsalted 400G",
+  "coffee": "Najjar Cafe Classic Coffee With Cardamom 180g",
+  "hummus": "California Garden Chick Peas 400G",
+  "laban": "Candia Laban Full Fat 2Kg",
+  "labneh": "Candia labneh 900gr",
+  "nescafe": "Nescafe Instant Coffee Classic 190G",
+  "oil": "Mazola Corn Oil 3L",
+  "pasta": "Divella Pasta Filini 79 500G",
+  "persil": "Persil Powder Laundry Detergent Lavender 4Kg",
+  "puck": "Puck Cream Cheese 200G",
+  "tuna": "Siblou White Tuna In Vegetable Oil 185G",
+  "uht": "Candia Uht Lait Demi-Écrémé Viva 1L",
+  "water": "Tannourine Natural Spring Mineral Water Galon 6L"
+ },
+ "ok": {
+  "basket": "2026-12-27",
+  "bread": "2026-12-27",
+  "bulletin": "2026-12-27",
+  "fuel": "2026-12-27",
+  "gen": "2026-12-27",
+  "loose": "2026-12-27",
+  "shops": "2026-12-27"
+ },
+ "problem": {
+  "fuel": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
+ },
+ "run": "2026-12-27T20:27:17+02:00",
+ "shops_day": "2026-12-27",
+ "waiting": {}
+}
