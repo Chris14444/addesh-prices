@@ -10,7 +10,7 @@ The prices shown in the Addesh app for Lebanon: food, supermarkets, heating, fue
 - **Fruit, vegetables, meat, eggs:** the Ministry of Agriculture's weekly bulletin. Every number is read in different ways that must agree, and the wholesale and shop prices must fit together.
 - **Supermarkets:** collected by SoukCompare from the shops' own sites, then tested every day against Spinneys' own pages. A shop selling another product or size under the same page is left out.
 - **Generators:** the ministry's monthly tariff.
-- **Rents by area:** the middle half of what homes advertised now by iSOLD and S-Gestion ask, checked every 3 days. An area with fewer than 4 homes shows no figure. Tripoli, Koura, Saida and the southern suburbs are published figures with their own date.
+- **Rents by area:** the middle half of what homes advertised now by iSOLD and S-Gestion ask, checked every 3 days. An area with fewer than 5 homes shows no figure. Tripoli, Koura, Saida and the southern suburbs are published figures with their own date.
 - **Surprising changes** must be seen again on another day.
 
 If a price cannot be confirmed, the last confirmed one stays with its real date. Bread, firewood and the shops that cannot be read by a program are checked by a person. The owner can change a price with [this form](https://github.com/Chris14444/addesh-prices/issues/new?template=price.yml).

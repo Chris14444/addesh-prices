@@ -1,12 +1,13 @@
 """Rents by area, worked out from the homes two agencies advertise now.
 
 For each area and size the app shows the middle half of the asking prices, so one
-very cheap or very expensive home changes nothing. Fewer than 4 homes: no figure."""
+very cheap or very expensive home changes nothing. Fewer than 5 homes: no figure."""
 import html, re, statistics
 
 ISOLD = 'https://www.isoldrealestate.com/real-estate/lebanon/apartments-for-rent'
 SG = 'https://www.s-gestion.realestate/en/OurProperties/rent/apartment/lebanon'
-NEED = 4
+NEED = 5
+RULE = 2                       # raise this when the way of counting changes, so the figures are worked out again
 
 # id, English, Arabic, region, latitude, longitude, names the agencies use
 AREAS = [

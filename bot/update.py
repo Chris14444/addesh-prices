@@ -530,7 +530,7 @@ def bread(D, S):
 def rents(D, S):
     import rents as R
     old = D.setdefault('rents', {'d': '2026-01-01', 'homes': 0, 'areas': []})
-    if (TODAY - as_day(old['d'])).days < 3 and old['homes']: return f'checked on {old["d"]}, every 3 days is enough'
+    if (TODAY - as_day(old['d'])).days < 3 and old['homes'] and S.get('rent_rule') == R.RULE: return f'checked on {old["d"]}, every 3 days is enough'
     s = get('https://www.isoldrealestate.com/real-estate/sitemap-listings-en.xml')
     when = dict(re.findall(r'<loc>[^<]*/property/(\d+)-[^<]*</loc><lastmod>([\d-]{10})', s)); limit = iso(TODAY - dt.timedelta(365)); L = []
     for name, first, more, read in (('iSOLD', R.ISOLD, '?page=%d', R.read_isold), ('S-Gestion', R.SG, '?i=%d&sortby=newest', R.read_sg)):
@@ -546,10 +546,13 @@ def rents(D, S):
     if unknown: say('rents, places not on the list:', ', '.join(unknown))
     if homes < .6 * old['homes'] or homes < 200: raise Bad(f'only {homes} homes, it was {old["homes"]}')
     was, out, held = {a['id']: a for a in old['areas']}, [], []
+    jump = [i for i, a in was.items() if i in A and move(a['a'][1], A[i]['a'][1]) > .4]
+    if len(jump) > max(2, len(was) / 4): raise Bad(f'rents moved a lot in {len(jump)} areas at once, so a site probably changed how it writes prices')
     for i, en, ar, reg, lat, lng, k in R.AREAS:
         w = was.get(i)
         if i in A and (not w or move(w['a'][1], A[i]['a'][1]) <= .4 or hold(S, 'rent/' + i, A[i]['a'][1])): out.append({'id': i, 'en': en, 'ar': ar, 'r': reg, 'lat': lat, 'lng': lng, 'k': k, 'd': iso(TODAY), **A[i]})
         elif w and (TODAY - as_day(w['d'])).days <= 45: out.append(w); held.append(i)
+    S['rent_rule'] = R.RULE
     if held: say('rents, kept from before:', ', '.join(held))
     D['rents'] = {'d': iso(TODAY), 'homes': homes, 'src': [{'name': 'iSOLD', 'url': R.ISOLD}, {'name': 'S-Gestion', 'url': R.SG}], 'areas': out, 'regions': G, 'said': old.get('said') or R.SAID}
     if 'm' in G and '3' in G['m']['b']:
@@ -597,7 +600,7 @@ def check(new, old):
         N = new['rents']
         if len(N['areas']) < max(8, .6 * len(old.get('rents', {}).get('areas', []))): E.append('too few rent areas')
         for a in N['areas']:
-            if any(not 100 <= v[0] <= v[1] <= v[2] <= 15000 for v in [a['a'], *a['b'].values()]) or a['n'] < 4 or a['d'] > iso(TODAY): E.append(f'rents in {a["id"]} look wrong')
+            if any(not 100 <= v[0] <= v[1] <= v[2] <= 15000 for v in [a['a'], *a['b'].values()]) or a['n'] < 5 or a['d'] > iso(TODAY): E.append(f'rents in {a["id"]} look wrong')
         for a in N['said']:
             if not 100 <= a['lo'] <= a['hi'] <= 15000 or not a['url'].startswith('https://') or a['d'] > iso(TODAY): E.append(f'reported rent in {a["id"]} looks wrong')
     if new['gen']['low'] != item(new, 'gen')['h'][-1]['lo']: E.append('generator prices do not match')
