@@ -39,12 +39,18 @@ def apply(D, body):
     if not src: raise U.Bad('write where the price is from')
     if what in ITEMS:
         x = U.item(D, ITEMS[what]); o = x['h'][-1] if x['h'] else None; r = (lo + hi) / (o['lo'] + o['hi']) if o else 1
-        if o and U.iso(d) < o['t']: raise U.Bad(f'the app already has a newer price, from {U.as_day(o["t"]):%d/%m/%Y}')
+        late = x['src'] == 'bread' and o and U.iso(d) <= o['t'] and (U.TODAY - d).days <= 21                                             # bread is checked every day, so a decision can be a few days older than the last check
+        if late and U.iso(d) < o['f'] and hi != o['hi']: raise U.Bad(f'the app already has a newer price, from {U.as_day(o["f"]):%d/%m/%Y}')
+        if not late and o and U.iso(d) < o['t']: raise U.Bad(f'the app already has a newer price, from {U.as_day(o["t"]):%d/%m/%Y}')
         if not .3 <= r <= 3.2: raise U.Bad(f'{lo:,} is too far from the last price, {o["lo"]:,}. Check the zeros')
         if not .75 <= r <= 1.35 and not sure: raise U.Bad(f'{lo:,} is a big change from {o["lo"]:,}. If it is right, send the form again and tick the last box')
-        U.record(x, d, d, lo, hi)
+        was = (o['lo'], o['hi']) if o else None
+        if late and (U.iso(d) <= o['f'] or hi == o['hi']): o['lo'], o['hi'] = lo, hi                         # completes the price that was already seen in shops
+        else:
+            if late: o['t'] = U.iso(d)
+            U.record(x, d, d, lo, hi)
         for k in ('note_en', 'note_ar'):                         # the old note talks about the old price
-            if x['src'] in ('bread', 'wood') and o and (o['lo'], o['hi']) != (lo, hi): x.pop(k, None)
+            if x['src'] in ('bread', 'wood') and was != (lo, hi): x.pop(k, None)
         if x['src'] in ('bread', 'wood') and link: D['sources'][x['src']] |= {'en': name or 'Price added by Addesh', 'ar': name or 'سعر زادو أدّيش', 'url': link[0]}
         n = x['en']
     elif what in RENT:

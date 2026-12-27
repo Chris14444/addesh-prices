@@ -37,7 +37,8 @@ LOOSE = {'apple': (3578, 'APPLE DOUBLE RED REGULAR'), 'avocado': (3509, 'AVOCADO
 
 # What a shop's own product name must say, so another product never slips in under the same page
 MUST = {'oil': 'corn oil', 'uht': 'viva', 'labneh': 'labneh', 'coffee': 'cardamom', 'pasta': 'filini', 'tuna': 'tuna', 'water': 'water|tannourine',
-        'persil': 'lavender', 'nescafe': 'classic', 'laban': 'laban', 'butter': 'unsalted', 'puck': 'cream cheese', 'hummus': 'chick ?peas'}
+        'persil': 'lavender', 'nescafe': 'classic', 'laban': 'laban', 'butter': 'unsalted', 'puck': 'cream cheese', 'hummus': 'chick ?peas',
+        'bread': 'pita white', 'bread-small': 'pita white'}
 SIZE = {'oil': 3000, 'uht': 1000, 'labneh': 900, 'coffee': 180, 'pasta': 500, 'tuna': 185, 'water': 6000, 'persil': 4000, 'nescafe': 190, 'laban': 2000,
         'butter': 400, 'puck': 200, 'hummus': 400}              # grams or milliliters
 
@@ -301,7 +302,7 @@ def sizes(name):
     return {round(float(n.replace(',', '.')) * k[u.lower()]) for n, u in re.findall(r'(\d+(?:[.,]\d+)?) ?(kg|grs?|g|ml|cl|lt?)\b', name, re.I)}
 
 
-def read_good(g, rate):
+def read_good(g, rate, days=None):
     """One product page: {shop: (price, shop's own page)}. Three figures on the page must agree for every shop."""
     s = get(g['url']); led = {}
     for j in re.findall(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', s, re.S):
@@ -324,6 +325,7 @@ def read_good(g, rate):
             say(f'shops {g["id"]}: left out {q["store"]}, it sells "{n}"'); continue
         if (TODAY - day(*c.groups())).days > 3 or day(*c.groups()) > TODAY + dt.timedelta(1): continue
         if i not in out or p < out[i][0]: out[i] = (p, q['url'])
+        if days is not None: days.append(day(*c.groups()))
     return name, out
 
 
@@ -514,7 +516,39 @@ def bulletin_news(D, a, b, good, before, url):
                  'name': 'Ministry of Agriculture', 'name_ar': 'وزارة الزراعة', 'url': url})
 
 
-# --- bread: a person must read the decision, so only raise the alarm --------
+# --- bread: the same white bag, sold at the official price in many supermarkets
+LOAF = {'bread': ('/p/47372-wooden-bakery-pita-white-bread-big-800g', 800), 'bread-small': ('/p/50091-wooden-bakery-pita-white-medium-400g', 400)}
+SAME_EN, SAME_AR = r'\s*(No newer decision found on|The same price in \d+ supermarkets on)[^.]*\.', r'\s*(ما لقينا قرار أجدد|نفس السعر ب\d+ سوبرماركت)[^.]*\.'
+
+
+def loaf(D, S):
+    if S.get('loaf_day') == iso(TODAY): return 'already checked today'
+    said, wait = [], []
+    for i, (u, size) in LOAF.items():
+        days = []; name, got = read_good({'id': i, 'url': SOUK + u}, D['rate'], days); x = item(D, i); o = x['h'][-1]
+        if size not in sizes(name) or not re.search(MUST[i], name, re.I): raise Bad(f'the bread page is now about "{name}"')
+        P = [round(p * D['rate'] / 1000) * 1000 for p, _ in got.values()]
+        v = max(set(P), key=P.count) if P else 0; n = P.count(v)
+        if n < 3 or n * 2 < len(P): raise Bad(f'{name}: the shops do not agree {sorted(P)}')
+        d = min(max(days), TODAY); en, ar = f'{d.day} {MEN[d.month]}', f'{d.day} {MAR[d.month]}'         # the day the shops were looked at
+        if v == o['hi']:
+            o['t'] = max(o['t'], iso(d)); S['waiting'].pop('loaf/' + i, None)
+            x['note_en'] = re.sub(SAME_EN, '', x.get('note_en', '')).strip() + f' The same price in {n} supermarkets on {en}.'
+            x['note_ar'] = re.sub(SAME_AR, '', x.get('note_ar', '')).strip() + f' نفس السعر ب{n} سوبرماركت ب{ar}.'
+        elif move(o['hi'], v) > .4 or not hold(S, 'loaf/' + i, v): wait.append(f'{x["en"]} {o["hi"]:,} → {v:,}'); continue
+        else:                                       # seen on two days in at least three shops
+            x['h'].append({'f': iso(TODAY), 't': iso(TODAY), 'lo': v, 'hi': v}); del x['h'][:-40]
+            x['note_en'] = f'The price in {n} supermarkets on {en}. It was {o["hi"]:,} in shops. The bakery price is not in yet.'
+            x['note_ar'] = f'السعر ب{n} سوبرماركت ب{ar}. كان {o["hi"]:,} بالدكّان. سعر الفرن لسّا ما وصلنا.'
+            S['alerts']['bread'] = f'{x["en"]} went from {o["hi"]:,} to {v:,} LBP in {n} supermarkets. The app already shows it. Add the bakery price too.'
+        for k in ('note_en', 'note_ar'): x[k] = x[k].strip()
+        said.append(f'{x["en"]} {v:,} in {n} of {len(P)} shops')
+    if wait: raise Bad('waiting to see it again tomorrow: ' + ', '.join(wait) + (f' (updated {", ".join(said)})' if said else ''))
+    S['loaf_day'] = iso(TODAY)
+    return ', '.join(said)
+
+
+# --- bread and wood in the news: a person must read the decision, so only raise the alarm
 def bread(D, S):
     k = S.setdefault('bread_seen', [])
     for a in articles():
@@ -609,7 +643,7 @@ def check(new, old):
 
 
 JOBS = [('fuel', fuel, 'Fuel, mazout and gas', 3), ('gen', gen, 'Generator tariff', 3), ('shops', shops, 'Supermarket prices', 2), ('basket', basket, 'The big basket', 3),
-        ('loose', loose, 'Fresh food at Spinneys', 3), ('bulletin', bulletin, "The ministry's weekly food prices", 3), ('rents', rents, 'Rents by area', 6), ('bread', bread, 'Bread and wood news', 7)]
+        ('loose', loose, 'Fresh food at Spinneys', 3), ('bulletin', bulletin, "The ministry's weekly food prices", 3), ('rents', rents, 'Rents by area', 6), ('loaf', loaf, 'Bread in supermarkets', 4), ('bread', bread, 'Bread and wood news', 7)]
 
 
 def main():

@@ -46,4 +46,4 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh issue list --state open --json title --jq '.[].title' | grep -qx 'The price check stopped working' || \
-          gh issue create --title 'The price check stopped working' --body "The app keeps showing the last confirmed prices. Ask Claude to look at it. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue create --title 'The price check stopped working' --body "The app keeps showing the last confirmed prices. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
