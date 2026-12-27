@@ -16,6 +16,10 @@
   "uht": "Candia Uht Lait Demi-Écrémé Viva 1L",
   "water": "Tannourine Natural Spring Mineral Water Galon 6L"
  },
+ "homes": {
+  "S-Gestion": 174,
+  "iSOLD": 390
+ },
  "ok": {
   "basket": "2026-12-27",
   "bread": "2026-12-27",
@@ -23,10 +27,11 @@
   "fuel": "2026-12-27",
   "gen": "2026-12-27",
   "loose": "2026-12-27",
+  "rents": "2026-12-27",
   "shops": "2026-12-27"
  },
  "problem": {},
- "run": "2026-12-27T21:19:01+02:00",
+ "run": "2026-12-27T21:47:57+02:00",
  "shops_day": "2026-12-27",
  "waiting": {}
 }
