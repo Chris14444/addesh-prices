@@ -1,0 +1,49 @@
+name: Update prices
+on:
+  schedule:            # times are UTC; Beirut is 2 hours ahead in winter, 3 in summer
+    - cron: '23 5 * * *'
+    - cron: '41 7 * * *'
+    - cron: '23 10 * * *'
+    - cron: '23 14 * * *'
+    - cron: '23 18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['bot/*.py', 'bot/*.npz', 'bot/requirements.txt', '.github/workflows/update.yml']
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: prices, cancel-in-progress: false }
+jobs:
+  prices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: bot/requirements.txt }
+      - name: Get the tools that read the ministry's pictures
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr >/dev/null
+          pip install -q -r bot/requirements.txt
+      - name: Check every price
+        run: python3 bot/update.py
+      - name: Save
+        run: |
+          git config user.name Addesh; git config user.email build@addesh.invalid
+          git add prices.json bot/state.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Prices checked $(TZ=Asia/Beirut date '+%-d %B %Y, %H:%M')"
+          git push -q || { git pull -q --rebase && git push -q; }
+      - name: Raise or close alarms
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          test -f bot/state.json && python3 bot/alert.py
+          git add bot/state.json; git diff --cached --quiet || { git config user.name Addesh; git config user.email build@addesh.invalid; git commit -qm "Alarm sent"; git push -q; }
+      - name: Tell us if the whole check breaks
+        if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh issue list --state open --json title --jq '.[].title' | grep -qx 'The price check stopped working' || \
+          gh issue create --title 'The price check stopped working' --body "The app keeps showing the last confirmed prices. Ask Claude to look at it. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

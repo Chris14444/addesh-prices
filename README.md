@@ -1,5 +1,17 @@
 # Addesh prices
 
-The prices shown in the Addesh app for Lebanon: food, supermarkets, heating, fuel, rent and bills. Updated every morning.
+The prices shown in the Addesh app for Lebanon: food, supermarkets, heating, fuel, rent and bills. This is a test version, not an official source.
 
-`prices.json` names the source and the date of every price. This is a test version, not an official source.
+`prices.json` names the source and the date of every price. A small program in `bot/` checks the sources five times a day and updates the file by itself.
+
+## How a price gets in
+
+- **Fuel, mazout and gas:** the official list as published by IPT, used only when a second site shows the same number.
+- **Fruit, vegetables, meat, eggs:** the Ministry of Agriculture's weekly bulletin. Every number is read in different ways that must agree, and the wholesale and shop prices must fit together.
+- **Supermarkets:** collected by SoukCompare from the shops' own sites, then tested every day against Spinneys' own pages. A shop selling another product or size under the same page is left out.
+- **Generators:** the ministry's monthly tariff.
+- **Surprising changes** must be seen again on another day.
+
+If a price cannot be confirmed, the last confirmed one stays with its real date. Bread, firewood, rent and the shops that cannot be read by a program are checked by a person.
+
+The program follows each site's robots.txt, waits between pages and never goes around a block. If you run one of these sites and want something changed, please open an issue.
