@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['bot/*.py', 'bot/*.npz', 'bot/requirements.txt', '.github/workflows/update.yml']
+    paths: ['bot/update.py', 'bot/bulletin.py', 'bot/rents.py', 'bot/alert.py', 'bot/*.npz', 'bot/requirements.txt', '.github/workflows/update.yml']
 permissions:
   contents: write
   issues: write

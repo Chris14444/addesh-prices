@@ -520,15 +520,51 @@ def bread(D, S):
     for a in articles():
         if re.search(r'(سعر|تسعير|وزن).{0,25}(الخبز|ربط[ةه])|ربط[ةه] الخبز', a[3]) and re.search(r'لبنان|الاقتصاد|الأفران|البساط', a[3] + ' ' + a[2]) and a[2] not in k:
             k.append(a[2]); S['alerts']['bread'] = f'The bread price may have changed. {a[0]}: "{a[3]}" {a[2]}'
+        if re.search('حطب', a[3]) and re.search('سعر|أسعار|طن', a[3]) and a[2] not in k:
+            k.append(a[2]); S['alerts']['wood'] = f'The price of firewood may have changed. {a[0]}: "{a[3]}" {a[2]}'
     del k[:-60]
     return 'a new article to check' if 'bread' in S['alerts'] else 'nothing new about bread'
+
+
+# --- rents: what homes advertised now ask, area by area ----------------------
+def rents(D, S):
+    import rents as R
+    old = D.setdefault('rents', {'d': '2026-01-01', 'homes': 0, 'areas': []})
+    if (TODAY - as_day(old['d'])).days < 3 and old['homes']: return f'checked on {old["d"]}, every 3 days is enough'
+    s = get('https://www.isoldrealestate.com/real-estate/sitemap-listings-en.xml')
+    when = dict(re.findall(r'<loc>[^<]*/property/(\d+)-[^<]*</loc><lastmod>([\d-]{10})', s)); limit = iso(TODAY - dt.timedelta(365)); L = []
+    for name, first, more, read in (('iSOLD', R.ISOLD, '?page=%d', R.read_isold), ('S-Gestion', R.SG, '?i=%d&sortby=newest', R.read_sg)):
+        got = {}
+        for n in range(1, 41):
+            page = read(get(first + (more % n if n > 1 else ''))); fresh = [x for x in page if x[0] not in got]
+            if not fresh: break
+            got |= {x[0]: x for x in fresh}
+        if len(got) < 60: raise Bad(f'only {len(got)} homes found at {name}')
+        L += got.values(); S.setdefault('homes', {})[name] = len(got)
+    L = [x for x in L if x[0][0] != 'i' or when.get(x[0][1:], '') >= limit]          # advertised or renewed in the last year
+    A, G, homes, unknown = R.work_out(L)
+    if unknown: say('rents, places not on the list:', ', '.join(unknown))
+    if homes < .6 * old['homes'] or homes < 200: raise Bad(f'only {homes} homes, it was {old["homes"]}')
+    was, out, held = {a['id']: a for a in old['areas']}, [], []
+    for i, en, ar, reg, lat, lng, k in R.AREAS:
+        w = was.get(i)
+        if i in A and (not w or move(w['a'][1], A[i]['a'][1]) <= .4 or hold(S, 'rent/' + i, A[i]['a'][1])): out.append({'id': i, 'en': en, 'ar': ar, 'r': reg, 'lat': lat, 'lng': lng, 'k': k, 'd': iso(TODAY), **A[i]})
+        elif w and (TODAY - as_day(w['d'])).days <= 45: out.append(w); held.append(i)
+    if held: say('rents, kept from before:', ', '.join(held))
+    D['rents'] = {'d': iso(TODAY), 'homes': homes, 'src': [{'name': 'iSOLD', 'url': R.ISOLD}, {'name': 'S-Gestion', 'url': R.SG}], 'areas': out, 'regions': G, 'said': old.get('said') or R.SAID}
+    if 'm' in G and '3' in G['m']['b']:
+        q = G['m']['b']['3']; x = item(D, 'rent-b')
+        if move(sum((x['h'][-1]['lo'], x['h'][-1]['hi'])) / 2, (q[0] + q[2]) / 2) < .6 or x['h'][-1]['t'] < '2026-12-25': record(x, TODAY, TODAY, q[0], q[2])
+        x['note_en'] = f'The middle half of {q[3]} homes advertised in Baabda and Metn. Every area is different, so look up yours.'
+        x['note_ar'] = f'النص الوسطاني من {q[3]} بيت معروض ببعبدا والمتن. كل منطقة غير، فشوف منطقتك.'
+    return f'{homes} homes in {len(out)} areas'
 
 
 # --- the last gate ----------------------------------------------------------
 def check(new, old):
     """Refuses the whole file if anything at all looks wrong."""
     E = []; ids = [x['id'] for x in new['items']]
-    if set(new) != set(old): E.append('sections changed')
+    if set(new) != set(old) | {'rents'} and set(new) != set(old): E.append('sections changed')
     if ids != [x['id'] for x in old['items']]: E.append('the list of items changed')
     if new['rate'] != old['rate'] or new['wage'] != old['wage']: E.append('rate or wage changed')
     if new['updated'] <= old['updated']: E.append('not newer')
@@ -556,13 +592,21 @@ def check(new, old):
     for n in new['news']:
         if not all(n.get(k) for k in ('d', 'id', 'en', 'ar', 'name', 'url')) or n['id'] not in ids or not n['url'].startswith('https://') or n['d'] > iso(TODAY): E.append(f'news line looks wrong: {n.get("en")}')
     if not new['news']: E.append('no news left')
+    if 'rents' in old and 'rents' not in new: E.append('rents lost')
+    if 'rents' in new:
+        N = new['rents']
+        if len(N['areas']) < max(8, .6 * len(old.get('rents', {}).get('areas', []))): E.append('too few rent areas')
+        for a in N['areas']:
+            if any(not 100 <= v[0] <= v[1] <= v[2] <= 15000 for v in [a['a'], *a['b'].values()]) or a['n'] < 4 or a['d'] > iso(TODAY): E.append(f'rents in {a["id"]} look wrong')
+        for a in N['said']:
+            if not 100 <= a['lo'] <= a['hi'] <= 15000 or not a['url'].startswith('https://') or a['d'] > iso(TODAY): E.append(f'reported rent in {a["id"]} looks wrong')
     if new['gen']['low'] != item(new, 'gen')['h'][-1]['lo']: E.append('generator prices do not match')
     if not 30_000 < len(json.dumps(new, ensure_ascii=False)) < 400_000: E.append('strange file size')
     return E
 
 
 JOBS = [('fuel', fuel, 'Fuel, mazout and gas', 3), ('gen', gen, 'Generator tariff', 3), ('shops', shops, 'Supermarket prices', 2), ('basket', basket, 'The big basket', 3),
-        ('loose', loose, 'Fresh food at Spinneys', 3), ('bulletin', bulletin, "The ministry's weekly food prices", 3), ('bread', bread, 'Bread news', 7)]
+        ('loose', loose, 'Fresh food at Spinneys', 3), ('bulletin', bulletin, "The ministry's weekly food prices", 3), ('rents', rents, 'Rents by area', 6), ('bread', bread, 'Bread and wood news', 7)]
 
 
 def main():

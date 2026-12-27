@@ -1,0 +1,43 @@
+name: Change a price
+description: Type a new price and it goes into the app by itself.
+title: "New price"
+labels: ["price"]
+body:
+  - type: dropdown
+    id: what
+    attributes:
+      label: Which price?
+      options:
+        - "Bread, medium bag (LBP)"
+        - "Bread, small bag (LBP)"
+        - "Firewood, oak ($ a ton)"
+        - "Firewood, walnut or almond ($ a ton)"
+        - "Gas cylinder (LBP)"
+        - "Mazout, 20 liters (LBP)"
+        - "Gasoline 95, 20 liters (LBP)"
+        - "Gasoline 98, 20 liters (LBP)"
+        - "Rent in Tripoli ($ a month)"
+        - "Rent in Koura ($ a month)"
+        - "Rent in Saida ($ a month)"
+        - "Rent in the southern suburbs ($ a month)"
+    validations: { required: true }
+  - type: input
+    id: lo
+    attributes: { label: Price, description: "Only the number.", placeholder: "95000" }
+    validations: { required: true }
+  - type: input
+    id: hi
+    attributes: { label: "Highest price, if there are two", description: "For bread: bakery price above, shop price here. For rent: the lowest above, the highest here." }
+  - type: input
+    id: date
+    attributes: { label: Date of this price, description: "Leave it empty for today.", placeholder: "27/12/2026" }
+  - type: input
+    id: src
+    attributes: { label: "Where did you see it?", description: "A link, or the name of the place.", placeholder: "https://..." }
+    validations: { required: true }
+  - type: checkboxes
+    id: sure
+    attributes:
+      label: Is it a big change?
+      options:
+        - label: "Yes, it is a big change and I checked it twice"

@@ -1,0 +1,22 @@
+name: Change a price by hand
+on: { issues: { types: [opened] } }
+permissions: { contents: write, issues: write }
+concurrency: { group: prices, cancel-in-progress: false }
+jobs:
+  price:
+    # only the owner of this project can change a price, and only with the form
+    if: github.event.issue.user.login == github.repository_owner && contains(github.event.issue.labels.*.name, 'price')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - name: Check it and put it in the app
+        env: { BODY: '${{ github.event.issue.body }}', REPLY: /tmp/reply.txt }
+        run: python3 bot/byhand.py
+      - name: Save and answer
+        env: { GH_TOKEN: '${{ github.token }}', N: '${{ github.event.issue.number }}' }
+        run: |
+          git config user.name Addesh; git config user.email build@addesh.invalid
+          git add prices.json; git diff --cached --quiet || { git commit -qm "A price changed by hand"; git push -q || { git pull -q --rebase && git push -q; }; }
+          gh issue close "$N" --comment "$(cat /tmp/reply.txt)"

@@ -2,7 +2,7 @@
 import json, os, subprocess
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'state.json')
 TITLE = {'fuel': 'Fuel prices are not updating', 'gen': 'The generator price is not updating', 'shops': 'Supermarket prices are not updating', 'basket': 'The big basket is not updating',
-         'loose': 'Spinneys fresh food prices are not updating', 'bulletin': 'The weekly food prices could not be read', 'bread': 'The bread price may have changed', 'rate': 'The dollar rate may have changed',
+         'loose': 'Spinneys fresh food prices are not updating', 'bulletin': 'The weekly food prices could not be read', 'bread': 'The bread price may have changed', 'wood': 'The price of firewood may have changed', 'rents': 'Rents are not updating', 'rate': 'The dollar rate may have changed',
          'moa_old': 'The ministry stopped publishing food prices', 'gate': 'A new price file was refused'}
 
 
@@ -15,9 +15,9 @@ def main():
     for k, t in TITLE.items():
         if k in A and t not in opened:
             gh('issue', 'create', '--title', t, '--body', A[k] + '\n\nThe app keeps showing the last confirmed price with its real date until this is solved. Ask Claude to look at it.'); print('opened:', t)
-        elif k not in A and t in opened and k != 'bread':
+        elif k not in A and t in opened and k not in ('bread', 'wood'):
             gh('issue', 'close', str(opened[t]), '--comment', 'Fixed by itself.'); print('closed:', t)
-    if A.pop('bread', None): json.dump(S, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
+    if [A.pop(k) for k in ('bread', 'wood') if k in A]: json.dump(S, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
 
 
 if __name__ == '__main__': main()
