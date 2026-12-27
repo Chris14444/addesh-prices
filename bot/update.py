@@ -67,7 +67,7 @@ def allowed(url):
     """Follows each site's robots.txt, wildcards included."""
     p = urllib.parse.urlsplit(url); host = p.scheme + '://' + p.netloc
     if host not in _robots:
-        try: t = raw(host + '/robots.txt').decode('utf-8', 'replace')
+        try: t = again(host + '/robots.txt').decode('utf-8', 'replace')
         except urllib.error.HTTPError as e:
             if e.code in (401, 403) or e.code >= 500: raise Bad(f'{p.netloc} does not let us read its rules ({e.code})')
             t = ''
@@ -105,15 +105,21 @@ def raw(url, limit=14_000_000):
     finally: _last[host] = time.time()
 
 
+def again(url):
+    """Tries a page three times: the internet hiccups."""
+    for n in range(3):
+        try: return raw(url)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or n == 2: raise
+        except OSError:
+            if n == 2: raise Bad(f'{urllib.parse.urlsplit(url).netloc} did not answer')
+        time.sleep(0 if FIX else 10 * (n + 1))
+
+
 def get(url, binary=False):
     if not allowed(url): raise Bad('the site asks programs not to read this page')
-    for n in range(3):
-        try: b = raw(url); break
-        except urllib.error.HTTPError as e:
-            if e.code < 500 or n == 2: raise Bad(f'{urllib.parse.urlsplit(url).netloc} answered {e.code}')
-        except (OSError, TimeoutError) as e:
-            if n == 2: raise Bad(f'{urllib.parse.urlsplit(url).netloc} did not answer')
-        time.sleep(0 if FIX else 8 * (n + 1))
+    try: b = again(url)
+    except urllib.error.HTTPError as e: raise Bad(f'{urllib.parse.urlsplit(url).netloc} answered {e.code}')
     return b if binary else b.decode('utf-8', 'replace')
 
 
