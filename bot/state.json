@@ -25,10 +25,8 @@
   "loose": "2026-12-27",
   "shops": "2026-12-27"
  },
- "problem": {
-  "fuel": "URLError: <urlopen error [Errno -3] Temporary failure in name resolution>"
- },
- "run": "2026-12-27T20:27:17+02:00",
+ "problem": {},
+ "run": "2026-12-27T20:30:26+02:00",
  "shops_day": "2026-12-27",
  "waiting": {}
 }
