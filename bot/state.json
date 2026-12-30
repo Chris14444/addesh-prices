@@ -20,25 +20,23 @@
   "S-Gestion": 174,
   "iSOLD": 390
  },
- "loaf_day": "2026-12-29",
+ "loaf_day": "2026-12-30",
  "ok": {
-  "basket": "2026-12-29",
-  "bread": "2026-12-29",
-  "bulletin": "2026-12-29",
-  "fuel": "2026-12-29",
-  "gen": "2026-12-29",
-  "loaf": "2026-12-29",
-  "loose": "2026-12-29",
+  "basket": "2026-12-30",
+  "bread": "2026-12-30",
+  "bulletin": "2026-12-30",
+  "fuel": "2026-12-30",
+  "gen": "2026-12-30",
+  "loaf": "2026-12-30",
+  "loose": "2026-12-30",
   "rents": "2026-12-29",
-  "shops": "2026-12-29"
+  "shops": "2026-12-30"
  },
  "problem": {
-  "basket": "soukcompare.com did not answer",
-  "gen": "soukcompare.com did not answer",
-  "loose": "www.spinneyslebanon.com answered 503"
+  "rents": "www.s-gestion.realestate did not answer"
  },
  "rent_rule": 2,
- "run": "2026-12-29T21:31:12+02:00",
- "shops_day": "2026-12-29",
+ "run": "2026-12-30T08:05:51+02:00",
+ "shops_day": "2026-12-30",
  "waiting": {}
 }
