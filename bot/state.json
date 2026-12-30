@@ -29,14 +29,12 @@
   "gen": "2026-12-30",
   "loaf": "2026-12-30",
   "loose": "2026-12-30",
-  "rents": "2026-12-29",
+  "rents": "2026-12-30",
   "shops": "2026-12-30"
  },
- "problem": {
-  "rents": "www.s-gestion.realestate did not answer"
- },
+ "problem": {},
  "rent_rule": 2,
- "run": "2026-12-30T08:05:51+02:00",
+ "run": "2026-12-30T10:31:20+02:00",
  "shops_day": "2026-12-30",
  "waiting": {}
 }
