@@ -32,9 +32,13 @@
   "rents": "2027-01-01",
   "shops": "2027-01-01"
  },
- "problem": {},
+ "problem": {
+  "basket": "soukcompare.com did not answer",
+  "gen": "soukcompare.com did not answer",
+  "loose": "www.spinneyslebanon.com answered 503"
+ },
  "rent_rule": 2,
- "run": "2027-01-01T10:30:43+02:00",
+ "run": "2027-01-01T13:05:09+02:00",
  "shops_day": "2027-01-01",
  "waiting": {}
 }
