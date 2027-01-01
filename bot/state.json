@@ -1,6 +1,7 @@
 {
  "alerts": {},
  "bread_seen": [],
+ "bulletin_done": "yes",
  "good_names": {
   "butter": "Lurpak Butter Unsalted 400G",
   "coffee": "Najjar Cafe Classic Coffee With Cardamom 180g",
@@ -32,13 +33,9 @@
   "rents": "2027-01-01",
   "shops": "2027-01-01"
  },
- "problem": {
-  "basket": "soukcompare.com did not answer",
-  "gen": "soukcompare.com did not answer",
-  "loose": "www.spinneyslebanon.com answered 503"
- },
+ "problem": {},
  "rent_rule": 2,
- "run": "2027-01-01T17:08:12+02:00",
+ "run": "2027-01-01T21:25:22+02:00",
  "shops_day": "2027-01-01",
  "waiting": {}
 }
