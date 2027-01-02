@@ -18,24 +18,24 @@
   "water": "Tannourine Natural Spring Mineral Water Galon 6L"
  },
  "homes": {
-  "S-Gestion": 174,
+  "S-Gestion": 172,
   "iSOLD": 390
  },
- "loaf_day": "2027-01-01",
+ "loaf_day": "2027-01-02",
  "ok": {
-  "basket": "2027-01-01",
-  "bread": "2027-01-01",
-  "bulletin": "2027-01-01",
-  "fuel": "2027-01-01",
-  "gen": "2027-01-01",
-  "loaf": "2027-01-01",
-  "loose": "2027-01-01",
-  "rents": "2027-01-01",
-  "shops": "2027-01-01"
+  "basket": "2027-01-02",
+  "bread": "2027-01-02",
+  "bulletin": "2027-01-02",
+  "fuel": "2027-01-02",
+  "gen": "2027-01-02",
+  "loaf": "2027-01-02",
+  "loose": "2027-01-02",
+  "rents": "2027-01-02",
+  "shops": "2027-01-02"
  },
  "problem": {},
  "rent_rule": 2,
- "run": "2027-01-01T21:25:22+02:00",
- "shops_day": "2027-01-01",
+ "run": "2027-01-02T07:57:07+02:00",
+ "shops_day": "2027-01-02",
  "waiting": {}
 }
